@@ -1,0 +1,33 @@
+---
+interface Props {
+  title: string;
+  summary: string;
+  date: Date;
+  tags: string[];
+  href: string;
+}
+
+const { title, summary, date, tags, href } = Astro.props;
+const formattedDate = date.toLocaleDateString("en-MY", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+});
+---
+
+<article class="group flex flex-col rounded-xl border border-surface-border bg-surface-raised p-6 transition-colors hover:border-accent/40">
+  <time class="text-xs text-text-muted" datetime={date.toISOString()}>{formattedDate}</time>
+  <h3 class="font-display mt-2 text-lg font-semibold text-text group-hover:text-accent transition-colors">
+    <a href={href}>{title}</a>
+  </h3>
+  <p class="mt-2 flex-1 text-sm leading-relaxed text-text-muted">{summary}</p>
+  <div class="mt-4 flex flex-wrap gap-2">
+    {
+      tags.map((tag) => (
+        <span class="rounded-full border border-surface-border px-2.5 py-0.5 text-xs text-text-muted">
+          {tag}
+        </span>
+      ))
+    }
+  </div>
+</article>

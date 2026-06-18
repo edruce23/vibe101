@@ -1,0 +1,87 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Hero from "../components/Hero.astro";
+import SkillGrid from "../components/SkillGrid.astro";
+import CertCard from "../components/CertCard.astro";
+import { profile } from "../data/profile";
+import { skillCategories } from "../data/skills";
+import { certifications } from "../data/certifications";
+import { getCollection } from "astro:content";
+
+const allProjects = (await getCollection("projects")).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const allPosts = (await getCollection("blog")).sort(
+  (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
+);
+
+const featuredProject = allProjects.find((p) => p.data.featured) ?? allProjects[0];
+const latestPost = allPosts[0];
+const latestCert = certifications[0];
+---
+
+<BaseLayout
+  title={`${profile.name} — ${profile.headline}`}
+  description={profile.tagline}
+>
+  <Hero />
+
+  <section class="border-b border-surface-border py-12 sm:py-16">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <h2 class="font-display mb-8 text-2xl font-semibold text-text">Highlights</h2>
+      <div class="grid gap-6 md:grid-cols-3">
+        <div class="rounded-xl border border-surface-border bg-surface-raised p-6">
+          <p class="text-xs uppercase tracking-wide text-accent">Latest Certification</p>
+          <h3 class="font-display mt-2 text-lg font-semibold text-text">{latestCert.title}</h3>
+          <p class="mt-1 text-sm text-text-muted">{latestCert.issuer} · {latestCert.issued}</p>
+          <a href="/certifications" class="mt-4 inline-block text-sm text-accent hover:text-accent-muted">
+            All certifications &rarr;
+          </a>
+        </div>
+
+        {
+          featuredProject && (
+            <div class="rounded-xl border border-surface-border bg-surface-raised p-6">
+              <p class="text-xs uppercase tracking-wide text-accent">Featured Project</p>
+              <h3 class="font-display mt-2 text-lg font-semibold text-text">{featuredProject.data.title}</h3>
+              <p class="mt-2 text-sm text-text-muted line-clamp-2">{featuredProject.data.summary}</p>
+              <a href={`/projects/${featuredProject.id}`} class="mt-4 inline-block text-sm text-accent hover:text-accent-muted">
+                Read more &rarr;
+              </a>
+            </div>
+          )
+        }
+
+        {
+          latestPost && (
+            <div class="rounded-xl border border-surface-border bg-surface-raised p-6">
+              <p class="text-xs uppercase tracking-wide text-accent">Latest Blog Post</p>
+              <h3 class="font-display mt-2 text-lg font-semibold text-text">{latestPost.data.title}</h3>
+              <p class="mt-2 text-sm text-text-muted line-clamp-2">{latestPost.data.description}</p>
+              <a href={`/blog/${latestPost.id}`} class="mt-4 inline-block text-sm text-accent hover:text-accent-muted">
+                Read post &rarr;
+              </a>
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <SkillGrid categories={skillCategories} showAll={true} />
+
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="mb-10 flex items-end justify-between gap-4">
+        <div>
+          <h2 class="font-display text-2xl font-semibold text-text sm:text-3xl">Certifications</h2>
+          <p class="mt-2 text-text-muted">Verified credentials from my learning journey.</p>
+        </div>
+        <a href="/certifications" class="text-sm text-accent hover:text-accent-muted">View all &rarr;</a>
+      </div>
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {certifications.map((cert) => <CertCard cert={cert} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

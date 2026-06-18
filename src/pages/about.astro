@@ -1,0 +1,63 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { profile } from "../data/profile";
+---
+
+<BaseLayout title={`About — ${profile.name}`} description={`Learn more about ${profile.name} and their cybersecurity journey.`}>
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6">
+      <h1 class="font-display text-3xl font-bold text-text sm:text-4xl">About Me</h1>
+      <p class="mt-2 text-text-muted">{profile.headline} · {profile.location}</p>
+
+      <div class="mt-10 space-y-4">
+        {profile.bio.map((paragraph) => <p class="leading-relaxed text-text-muted">{paragraph}</p>)}
+      </div>
+
+      <div class="mt-12 rounded-xl border border-accent/20 bg-accent/5 p-6">
+        <h2 class="font-display text-lg font-semibold text-text">Currently Learning</h2>
+        <ul class="mt-4 space-y-2">
+          {
+            profile.currentlyLearning.map((item) => (
+              <li class="flex items-start gap-2 text-sm text-text-muted">
+                <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent"></span>
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="mt-12">
+        <h2 class="font-display text-xl font-semibold text-text">Experience</h2>
+        <div class="mt-6 space-y-6">
+          {
+            profile.experience.map((item) => (
+              <div class="rounded-xl border border-surface-border bg-surface-raised p-6">
+                <h3 class="font-display font-semibold text-text">{item.title}</h3>
+                <p class="text-sm text-accent">{item.company}</p>
+                <p class="mt-1 text-xs text-text-muted">{item.period}</p>
+                <p class="mt-3 text-sm leading-relaxed text-text-muted">{item.description}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="mt-12">
+        <h2 class="font-display text-xl font-semibold text-text">Education</h2>
+        <div class="mt-6 space-y-6">
+          {
+            profile.education.map((item) => (
+              <div class="rounded-xl border border-surface-border bg-surface-raised p-6">
+                <h3 class="font-display font-semibold text-text">{item.degree}</h3>
+                <p class="text-sm text-accent">{item.institution}</p>
+                <p class="mt-1 text-xs text-text-muted">{item.period}</p>
+                <p class="mt-3 text-sm leading-relaxed text-text-muted">{item.description}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

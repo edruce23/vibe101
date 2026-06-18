@@ -1,0 +1,61 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { profile } from "../../data/profile";
+import { getCollection, render } from "astro:content";
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects");
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+
+const formattedDate = project.data.date.toLocaleDateString("en-MY", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+---
+
+<BaseLayout title={`${project.data.title} — ${profile.name}`} description={project.data.summary}>
+  <article class="py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6">
+      <a href="/projects" class="text-sm text-accent hover:text-accent-muted">&larr; All projects</a>
+
+      <header class="mt-6">
+        <time class="text-sm text-text-muted" datetime={project.data.date.toISOString()}>{formattedDate}</time>
+        <h1 class="font-display mt-2 text-3xl font-bold text-text sm:text-4xl">{project.data.title}</h1>
+        <p class="mt-4 text-lg text-text-muted">{project.data.summary}</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          {
+            project.data.tags.map((tag) => (
+              <span class="rounded-full border border-surface-border px-3 py-1 text-xs text-text-muted">
+                {tag}
+              </span>
+            ))
+          }
+        </div>
+        {
+          project.data.externalUrl && (
+            <a
+              href={project.data.externalUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-4 inline-block text-sm text-accent hover:text-accent-muted"
+            >
+              External link &rarr;
+            </a>
+          )
+        }
+      </header>
+
+      <div class="prose-content mt-10">
+        <Content />
+      </div>
+    </div>
+  </article>
+</BaseLayout>

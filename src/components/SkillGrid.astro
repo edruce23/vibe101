@@ -1,0 +1,65 @@
+---
+import type { SkillCategory } from "../data/skills";
+
+interface Props {
+  categories: SkillCategory[];
+  showAll?: boolean;
+}
+
+const { categories, showAll = false } = Astro.props;
+const displayed = showAll ? categories : categories.slice(0, 2);
+---
+
+<section id="skills" class="border-b border-surface-border py-16 sm:py-20">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <div class="mb-10 flex items-end justify-between gap-4">
+      <div>
+        <h2 class="font-display text-2xl font-semibold text-text sm:text-3xl">Skills</h2>
+        <p class="mt-2 text-text-muted">Areas I'm actively building through labs and practice.</p>
+      </div>
+      {
+        !showAll && (
+          <a href="/#skills" class="hidden text-sm text-accent hover:text-accent-muted sm:block">
+            View all below
+          </a>
+        )
+      }
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+      {
+        displayed.map((category) => (
+          <div class="rounded-xl border border-surface-border bg-surface-raised p-6">
+            <h3 class="font-display mb-4 text-lg font-semibold text-text">{category.name}</h3>
+            <div class="flex flex-wrap gap-2">
+              {category.skills.map((skill) => (
+                <span class="rounded-full border border-surface-border bg-surface px-3 py-1 text-sm text-text-muted">
+                  {skill}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    {
+      !showAll && categories.length > 2 && (
+        <div class="mt-8 grid gap-6 sm:grid-cols-2">
+          {categories.slice(2).map((category) => (
+            <div class="rounded-xl border border-surface-border bg-surface-raised p-6">
+              <h3 class="font-display mb-4 text-lg font-semibold text-text">{category.name}</h3>
+              <div class="flex flex-wrap gap-2">
+                {category.skills.map((skill) => (
+                  <span class="rounded-full border border-surface-border bg-surface px-3 py-1 text-sm text-text-muted">
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )
+    }
+  </div>
+</section>

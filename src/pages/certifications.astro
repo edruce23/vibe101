@@ -1,0 +1,24 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CertCard from "../components/CertCard.astro";
+import { profile } from "../data/profile";
+import { certifications } from "../data/certifications";
+---
+
+<BaseLayout
+  title={`Certifications — ${profile.name}`}
+  description="TryHackMe certifications and credentials earned on my cybersecurity learning path."
+>
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <h1 class="font-display text-3xl font-bold text-text sm:text-4xl">Certifications</h1>
+      <p class="mt-2 max-w-2xl text-text-muted">
+        Verified credentials earned through hands-on learning on TryHackMe and related platforms.
+      </p>
+
+      <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {certifications.map((cert) => <CertCard cert={cert} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

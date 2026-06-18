@@ -1,0 +1,56 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { profile } from "../../data/profile";
+import { getCollection, render } from "astro:content";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const formattedDate = post.data.pubDate.toLocaleDateString("en-MY", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+
+const wordCount = post.body?.split(/\s+/).length ?? post.data.description.split(/\s+/).length;
+const readingTime = Math.max(1, Math.ceil(wordCount / 200));
+---
+
+<BaseLayout title={`${post.data.title} — ${profile.name}`} description={post.data.description}>
+  <article class="py-16 sm:py-20">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6">
+      <a href="/blog" class="text-sm text-accent hover:text-accent-muted">&larr; All posts</a>
+
+      <header class="mt-6">
+        <div class="flex items-center gap-3 text-sm text-text-muted">
+          <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>
+          <span>&middot;</span>
+          <span>{readingTime} min read</span>
+        </div>
+        <h1 class="font-display mt-2 text-3xl font-bold text-text sm:text-4xl">{post.data.title}</h1>
+        <p class="mt-4 text-lg text-text-muted">{post.data.description}</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          {
+            post.data.tags.map((tag) => (
+              <span class="rounded-full border border-surface-border px-3 py-1 text-xs text-text-muted">
+                {tag}
+              </span>
+            ))
+          }
+        </div>
+      </header>
+
+      <div class="prose-content mt-10">
+        <Content />
+      </div>
+    </div>
+  </article>
+</BaseLayout>

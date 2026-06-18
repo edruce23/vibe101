@@ -1,0 +1,38 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import { profile } from "../../data/profile";
+import { getCollection } from "astro:content";
+
+const projects = (await getCollection("projects")).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+---
+
+<BaseLayout
+  title={`Projects — ${profile.name}`}
+  description="Security lab write-ups, TryHackMe room notes, and hands-on project documentation."
+>
+  <section class="py-16 sm:py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <h1 class="font-display text-3xl font-bold text-text sm:text-4xl">Projects</h1>
+      <p class="mt-2 max-w-2xl text-text-muted">
+        Lab notes and write-ups from my hands-on security learning — primarily TryHackMe rooms and practice exercises.
+      </p>
+
+      <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          projects.map((project) => (
+            <ProjectCard
+              title={project.data.title}
+              summary={project.data.summary}
+              date={project.data.date}
+              tags={project.data.tags}
+              href={`/projects/${project.id}`}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
